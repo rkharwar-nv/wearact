@@ -1,0 +1,15 @@
+diff --git a/demo/third_party/wan_src/utils/wan_wrapper.py b/demo/third_party/wan_src/utils/wan_wrapper.py
+index dbf110b..ba9e6e5 100644
+--- a/demo/third_party/wan_src/utils/wan_wrapper.py
++++ b/demo/third_party/wan_src/utils/wan_wrapper.py
+@@ -294,8 +294,8 @@ class WanDiffusionWrapper(torch.nn.Module):
+                 enable_tokencat=True,
+                 tokencat_y_timestep_zero=bool(tokencat_y_timestep_zero))
+         else:
+-            cfg = CausalWan22Model.load_config(
+-                model_name,
++            cfg = dict(CausalWan22Model.load_config(model_name))
++            cfg.update(
+                 local_attn_size=local_attn_size,
+                 sink_size=sink_size,
+                 enable_tokencat=True,
