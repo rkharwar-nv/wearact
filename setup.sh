@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-shot setup for the WearAct real-time demo on a CUDA Linux box.
-# Clones upstream WearAct into ./WearAct, applies local fixes, creates a uv
+# Clones upstream WearAct into ./WearAct, applies two patches, creates a uv
 # venv (Python 3.11) and downloads weights (~23 GB) to ./WearAct/weights.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -17,9 +17,17 @@ if [ ! -d WearAct ]; then
   git clone "$UPSTREAM_URL" WearAct
   git -C WearAct checkout -q "$UPSTREAM_REV"
 fi
-if git -C WearAct apply --check "$HERE/diffusers-config-override.patch" 2>/dev/null; then
-  git -C WearAct apply "$HERE/diffusers-config-override.patch"
-fi
+for patch in diffusers-config-override.patch release-gpu-memory-after-session.patch; do
+  if git -C WearAct apply --check "$HERE/$patch" 2>/dev/null; then
+    git -C WearAct apply "$HERE/$patch"
+    echo "applied $patch"
+  elif git -C WearAct apply --check --reverse "$HERE/$patch" 2>/dev/null; then
+    echo "already applied: $patch"
+  else
+    echo "ERROR: $patch neither applies nor is already applied; WearAct has local changes." >&2
+    exit 1
+  fi
+done
 
 cd WearAct
 [ -d .venv ] || uv venv -p 3.11 .venv
